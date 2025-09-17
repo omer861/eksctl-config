@@ -1,0 +1,30 @@
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+
+metadata:
+  name: eks-demo        # EKS Cluster name
+  region: us-east-1     # Region Code to place EKS Cluster
+  version: "1.31"
+
+vpc:
+  cidr: "10.0.0.0/16"   # CIDR of VPC for use in EKS Cluster
+  nat:
+    gateway: HighlyAvailable
+
+managedNodeGroups:
+  - name: node-group            # Name of node group in EKS Cluster
+    instanceType: m5.large      # Instance type for node group
+    desiredCapacity: 3          # Number of worker nodes in EKS Cluster
+    volumeSize: 20              # EBS Volume for worker node (GiB)
+    privateNetworking: true
+    iam:
+      withAddonPolicies:
+        imageBuilder: true      # Permission for Amazon ECR
+        albIngress: true        # Permission for ALB Ingress
+        cloudWatch: true        # Permission for CloudWatch
+        autoScaler: true        # Permission for Auto Scaling
+        ebs: true               # Permission for EBS CSI driver
+
+cloudWatch:
+  clusterLogging:
+    enableTypes: ["*"]
